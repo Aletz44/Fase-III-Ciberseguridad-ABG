@@ -1,0 +1,361 @@
+{
+  "uid": "abg-fase-iii",
+  "title": "FASE III - Cybersecurity Intelligence",
+  "tags": [
+    "ABG",
+    "MLOps",
+    "Ciberseguridad"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Disponibilidad del modelo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "abg_model_ready",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Disponibilidad de la API",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"fase_iii_api\"}",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Predicciones acumuladas",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(abg_predictions_total) or vector(0)",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Inferencias registradas",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "abg_inference_duration_seconds_count",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Predicciones por prioridad",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (prioridad) (abg_predictions_total)",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Clasificacion binaria",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (clasificacion) (abg_predictions_total)",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Latencia media de inferencia",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "\n    1000 *\n    rate(abg_inference_duration_seconds_sum[1m])\n    /\n    rate(abg_inference_duration_seconds_count[1m])\n    ",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 8,
+      "title": "Latencia P95 de inferencia",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "\n    1000 * histogram_quantile(\n      0.95,\n      sum by (le) (\n        rate(abg_inference_duration_seconds_bucket[1m])\n      )\n    )\n    ",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "title": "Solicitudes HTTP por segundo",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(abg_http_requests_total[1m]))",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 10,
+      "title": "Errores HTTP 5xx",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "abg-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(abg_http_requests_total{estado=~\"5..\"}[1m])) or vector(0)",
+          "legendFormat": "{{prioridad}} {{clasificacion}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "abg-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

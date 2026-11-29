@@ -1,0 +1,6 @@
+{
+    "aplicacion": "Cybersecurity Intelligence",
+    "version": "2.0.0",
+    "imagen": "ghcr.io/aletz44/fase-iii-ciberseguridad-abg@sha256:9959aead90997bf60f72480b08b37a4ffbda2ec9565efc67502da9eb21926e68",
+    "commit_origen": "88114cc2894a38aa3fa4f3d53ae23f647197bb50"
+}
