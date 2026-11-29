@@ -37,10 +37,10 @@ jobs:
     steps:
 
       - name: Recuperar código fuente
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -104,7 +104,7 @@ jobs:
 
       - name: Publicar resultados de pruebas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: resultados-pruebas-fase-iii
           path: |
@@ -131,7 +131,7 @@ jobs:
     steps:
 
       - name: Recuperar código fuente
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Construir imagen Docker
         run: |
@@ -279,7 +279,7 @@ jobs:
 
       - name: Publicar evidencias de integración
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: evidencias-integracion-docker
           path: |
@@ -292,3 +292,91 @@ jobs:
         if: always()
         run: |
           docker rm -f fase-iii-ci || true
+
+
+  # ========================================================
+  # 3. ENTREGA CONTINUA Y PUBLICACION EN GHCR
+  # ========================================================
+
+  publish-image:
+
+    name: Entrega continua y publicacion GHCR
+
+    needs:
+      - quality-tests
+      - docker-integration
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+
+      - name: Recuperar codigo fuente
+        uses: actions/checkout@v5
+
+      - name: Configurar nombre de imagen
+        id: imagen
+        shell: bash
+        run: |
+          echo "nombre=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Autenticacion en GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Construir imagen versionada
+        env:
+          IMAGEN: ${{ steps.imagen.outputs.nombre }}
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.version=2.0.0" \
+            -t "$IMAGEN:2.0.0" \
+            -t "$IMAGEN:sha-${GITHUB_SHA}" \
+            -t "$IMAGEN:latest" .
+
+      - name: Publicar imagen en GHCR
+        env:
+          IMAGEN: ${{ steps.imagen.outputs.nombre }}
+        run: |
+          docker push "$IMAGEN:sha-${GITHUB_SHA}"
+          docker push "$IMAGEN:2.0.0"
+          docker push "$IMAGEN:latest"
+
+      - name: Registrar trazabilidad de publicacion
+        env:
+          IMAGEN: ${{ steps.imagen.outputs.nombre }}
+        run: |
+          docker image inspect "$IMAGEN:2.0.0" \
+            --format='{{json .RepoDigests}}' \
+            > digest_imagen.json
+
+          cat digest_imagen.json
+
+          echo "## Entrega continua FASE III" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Imagen: $IMAGEN" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: 2.0.0" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar evidencia de entrega
+        uses: actions/upload-artifact@v5
+        with:
+          name: evidencia-entrega-continua
+          path: digest_imagen.json
+          retention-days: 30
+
+      - name: Cerrar sesion GHCR
+        if: always()
+        run: docker logout ghcr.io
