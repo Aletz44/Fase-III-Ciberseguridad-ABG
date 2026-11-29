@@ -1,15 +1,45 @@
-# Entorno virtual de Python
+# Entornos virtuales de Python
 .venv/
+.venv_mlflow/
 venv/
+mlflow_abg/
 
 # Archivos temporales de Python
 __pycache__/
 *.pyc
 *.pyo
 
+# Pruebas automatizadas y cobertura
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+resultado_pruebas.xml
+
+# Archivos operativos de MLflow
+mlruns/
+mlartifacts/
+Restauracion_MLflow/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Datos y registros operativos
+data/
+logs/
+*.log
+*.parquet
+
+# Respaldos comprimidos
+*.zip
+
 # Configuraciones locales y credenciales
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
@@ -17,8 +47,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Archivos temporales
-*.log
+# Archivos temporales de notebooks
 .ipynb_checkpoints/
 
 # Configuraciones locales de editores

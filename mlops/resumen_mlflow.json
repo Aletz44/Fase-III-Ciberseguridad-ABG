@@ -1,0 +1,16 @@
+{
+    "id_ejecucion": "20261128T173311_102562Z",
+    "version_mlflow": "2.22.0",
+    "experimento": "FASE_III_Ciberseguridad_ABG",
+    "experimentos_registrados": 18,
+    "modelo_registrado": "ABG_Clasificador_Ciberseguridad",
+    "version_modelo": "1",
+    "alias": "champion",
+    "run_id": "1a56e9118237491f8151a52b0ed4d2ae",
+    "experimento_seleccionado": "B_Ampliada_LR_C_1.0",
+    "predicciones_verificadas": 17389,
+    "recuperacion_correcta": true,
+    "registro_retrospectivo": true,
+    "ruta_original_mlflow": "/content/mlflow_fase3/20261128T173311_102562Z",
+    "respaldo_zip": "/content/drive/MyDrive/FASE_III_ABG/ejecuciones/20261128T173311_102562Z/artefactos/MLflow_Fase_III_ABG.zip"
+}

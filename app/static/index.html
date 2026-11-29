@@ -1,192 +1,1453 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema inteligente de priorización de eventos</title>
+
+    <title>Cybersecurity Intelligence | Fase III</title>
 
     <style>
-        /* Diseño general de la aplicación. */
-        body {
-            font-family: Arial, sans-serif;
-            background: #f3f6fa;
-            color: #243247;
-            margin: 0;
-            padding: 30px 15px;
+        :root {
+            --azul: #1769aa;
+            --azul-oscuro: #12344d;
+            --fondo: #f3f6fa;
+            --texto: #243247;
+            --secundario: #64748b;
+            --borde: #dce4ed;
+            --verde: #16804a;
+            --amarillo: #bd7800;
+            --rojo: #c62828;
         }
 
-        .contenedor {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 18px #00000012;
-        }
-
-        h1 { font-size: 25px; margin-bottom: 8px; }
-        .subtitulo { color: #64748b; margin-bottom: 25px; }
-
-        /* Distribución de los campos de entrada. */
-        label {
-            display: block;
-            margin: 16px 0 6px;
-            font-weight: bold;
-        }
-
-        select, button {
-            width: 100%;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 15px;
+        * {
             box-sizing: border-box;
         }
 
-        select { border: 1px solid #cbd5e1; }
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .cabecera {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 29px;
+            margin: 0 0 5px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin: 0 0 18px;
+        }
+
+        h3 {
+            font-size: 16px;
+            margin: 0 0 10px;
+        }
+
+        .subtitulo {
+            color: #c4d7e5;
+            margin: 0;
+        }
+
+        .estado {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #ffffff18;
+            font-size: 13px;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+            padding: 25px 18px;
+        }
+
+        .indicadores {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000006;
+        }
+
+        .indicador-titulo {
+            color: var(--secundario);
+            font-size: 13px;
+        }
+
+        .indicador-valor {
+            font-size: 29px;
+            font-weight: bold;
+            color: var(--azul);
+            margin: 6px 0;
+        }
+
+        .distribucion {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 16px 0 7px;
+        }
+
+        select, textarea, button {
+            font-family: inherit;
+            font-size: 14px;
+            width: 100%;
+            border-radius: 7px;
+            padding: 11px;
+        }
+
+        select, textarea {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: var(--texto);
+        }
+
+        textarea {
+            min-height: 180px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
 
         button {
-            margin-top: 25px;
-            background: #1769aa;
-            color: white;
             border: none;
+            background: var(--azul);
+            color: white;
+            font-weight: bold;
             cursor: pointer;
+            margin-top: 18px;
+        }
+
+        button:hover {
+            background: #10558b;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .boton-secundario {
+            background: #e8eff6;
+            color: var(--azul-oscuro);
+        }
+
+        .boton-secundario:hover {
+            background: #d9e6f1;
+        }
+
+        .nota {
+            color: var(--secundario);
+            font-size: 12px;
+            margin: 10px 0;
+        }
+
+        .bloque-informativo {
+            background: #eef4fa;
+            border-radius: 8px;
+            padding: 13px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .resultado-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .resultado-item {
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .resultado-valor {
+            font-size: 20px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+            margin-top: 6px;
+        }
+
+        .prioridad {
+            font-size: 30px;
             font-weight: bold;
         }
 
-        button:hover { background: #10558b; }
-        button:disabled { opacity: 0.6; cursor: wait; }
-
-        /* Presentación de la prioridad calculada. */
-        #resultado {
-            display: none;
-            margin-top: 25px;
-            padding: 18px;
-            border-radius: 8px;
-            background: #eef4fa;
+        .Baja, .Benigno {
+            color: var(--verde);
         }
 
-        .prioridad { font-size: 26px; font-weight: bold; }
-        .Baja { color: #16804a; }
-        .Media { color: #1769aa; }
-        .Alta { color: #bd7800; }
-        .Crítica { color: #c62828; }
+        .Media {
+            color: var(--azul);
+        }
 
-        .nota { font-size: 13px; color: #64748b; margin-top: 20px; }
+        .Alta {
+            color: var(--amarillo);
+        }
+
+        .Crítica, .Malicioso {
+            color: var(--rojo);
+        }
+
+        .seccion-completa {
+            margin-top: 20px;
+        }
+
+        .barra-fondo {
+            background: #e8edf3;
+            border-radius: 5px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .barra {
+            background: var(--azul);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        .fila-probabilidad {
+            margin: 14px 0;
+        }
+
+        .etiqueta-probabilidad {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .advertencia {
+            background: #fff8e8;
+            border-left: 4px solid #d9a441;
+            padding: 15px;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #fce8e8;
+            border-left: 4px solid var(--rojo);
+            color: var(--rojo);
+            padding: 14px;
+            margin-top: 15px;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .trazabilidad {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .trazabilidad p {
+            margin: 8px 0;
+        }
+
+        details {
+            margin-top: 18px;
+            border-top: 1px solid var(--borde);
+            padding-top: 15px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        pre {
+            background: #f3f6fa;
+            padding: 12px;
+            border-radius: 7px;
+            overflow: auto;
+            max-height: 300px;
+            font-size: 12px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--secundario);
+            font-size: 12px;
+            padding: 25px 15px;
+        }
+
+        footer a {
+            color: var(--azul);
+            margin: 0 8px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 850px) {
+            .indicadores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .distribucion {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .indicadores,
+            .resultado-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .tarjeta {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <main class="contenedor">
-        <h1>Sistema inteligente de priorización de eventos</h1>
-        <p class="subtitulo">Prototipo académico de ciberseguridad · Fase II</p>
 
-        <!-- Formulario con las cuatro variables del modelo entrenado. -->
-        <form id="formulario">
-            <label for="evento">Tipo de evento</label>
-            <select id="evento" required>
-                <option value="Benign">Tráfico benigno</option>
-                <option value="FTP-BruteForce">FTP-BruteForce</option>
-                <option value="SSH-Bruteforce">SSH-Bruteforce</option>
-                <option value="DoS attacks-GoldenEye">DoS GoldenEye</option>
-                <option value="DoS attacks-Hulk">DoS Hulk</option>
-                <option value="DoS attacks-SlowHTTPTest">DoS SlowHTTPTest</option>
-                <option value="DoS attacks-Slowloris">DoS Slowloris</option>
-            </select>
+<header>
+    <div class="cabecera">
 
-            <label for="criticidad">Criticidad del activo</label>
-            <select id="criticidad" required>
-                <option value="Baja">Baja</option>
-                <option value="Media">Media</option>
-                <option value="Alta">Alta</option>
-            </select>
+        <h1>Cybersecurity Intelligence</h1>
 
-            <label for="exposicion">¿Está expuesto a Internet?</label>
-            <select id="exposicion">
-                <option value="0">No</option>
-                <option value="1">Sí</option>
-            </select>
+        <p class="subtitulo">
+            Sistema inteligente de clasificación y
+            priorización de eventos de ciberseguridad
+        </p>
 
-            <label for="privilegiada">¿Involucra una cuenta privilegiada?</label>
-            <select id="privilegiada">
-                <option value="0">No</option>
-                <option value="1">Sí</option>
-            </select>
+        <span id="estado-api" class="estado" role="status">
+            Verificando disponibilidad...
+        </span>
 
-            <button type="submit" id="boton">Analizar evento</button>
-        </form>
+        <span id="version-api" class="estado">
+            Fase III
+        </span>
 
-        <!-- Resultado devuelto por el endpoint POST /predict. -->
-        <section id="resultado" aria-live="polite">
-            <p>Prioridad sugerida:</p>
-            <div id="prioridad" class="prioridad"></div>
-            <p id="mensaje"></p>
+    </div>
+</header>
+
+<main class="contenedor">
+
+    <!-- Indicadores experimentales del modelo. -->
+
+    <section class="indicadores">
+
+        <article class="tarjeta">
+            <div class="indicador-titulo">
+                F1 binario en prueba
+            </div>
+
+            <div id="kpi-binario" class="indicador-valor">
+                —
+            </div>
+
+            <div class="nota">
+                Benigno frente a malicioso
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <div class="indicador-titulo">
+                F1 macro multiclase en prueba
+            </div>
+
+            <div id="kpi-multiclase" class="indicador-valor">
+                —
+            </div>
+
+            <div class="nota">
+                Clasificación de siete categorías
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <div class="indicador-titulo">
+                Variables predictoras
+            </div>
+
+            <div id="kpi-variables" class="indicador-valor">
+                —
+            </div>
+
+            <div class="nota">
+                Características del tráfico
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <div class="indicador-titulo">
+                F1 ponderado por patrón
+            </div>
+
+            <div id="kpi-patrones" class="indicador-valor">
+                —
+            </div>
+
+            <div class="nota">
+                Evaluación complementaria en prueba
+            </div>
+        </article>
+
+    </section>
+
+    <p class="nota">
+        Indicadores obtenidos durante la evaluación
+        experimental del modelo. No representan métricas
+        de desempeño en producción.
+    </p>
+
+    <div class="distribucion">
+
+        <!-- Panel de entrada. -->
+
+        <section class="tarjeta">
+
+            <h2>1. Análisis de eventos</h2>
+
+            <form id="formulario">
+
+                <label for="fuente">
+                    Fuente de características de tráfico
+                </label>
+
+                <select id="fuente">
+                    <option value="ejemplo">
+                        Ejemplo precargado
+                    </option>
+
+                    <option value="personalizado">
+                        Entrada JSON personalizada
+                    </option>
+                </select>
+
+                <div id="panel-ejemplo">
+
+                    <label for="evento">
+                        Ejemplo de tráfico
+                    </label>
+
+                    <select id="evento"></select>
+
+                    <p class="nota">
+                        Los ejemplos proceden del conjunto
+                        experimental de prueba. La categoría
+                        real se utiliza únicamente como
+                        referencia y no se envía al modelo.
+                    </p>
+
+                </div>
+
+                <div id="panel-json" hidden>
+
+                    <label for="trafico-json">
+                        Características de tráfico en JSON
+                    </label>
+
+                    <textarea
+                        id="trafico-json"
+                        spellcheck="false"
+                        placeholder="Introduce las características de tráfico..."
+                    ></textarea>
+
+                    <button
+                        type="button"
+                        id="cargar-plantilla"
+                        class="boton-secundario"
+                    >
+                        Cargar JSON del ejemplo seleccionado
+                    </button>
+
+                    <p class="nota">
+                        Deben incluirse exactamente las
+                        variables requeridas por el modelo,
+                        con valores numéricos finitos.
+                    </p>
+
+                </div>
+
+                <div class="bloque-informativo">
+
+                    <strong>
+                        Características predictoras:
+                    </strong>
+
+                    <span id="numero-variables">—</span>
+
+                    <details>
+                        <summary>
+                            Consultar variables requeridas
+                        </summary>
+
+                        <pre id="lista-variables"></pre>
+                    </details>
+
+                </div>
+
+                <label for="criticidad">
+                    Criticidad del activo
+                </label>
+
+                <select id="criticidad">
+                    <option value="0">Baja</option>
+                    <option value="1">Media</option>
+                    <option value="2" selected>Alta</option>
+                </select>
+
+                <label for="exposicion">
+                    ¿Está expuesto a Internet?
+                </label>
+
+                <select id="exposicion">
+                    <option value="0">No</option>
+                    <option value="1" selected>Sí</option>
+                </select>
+
+                <label for="privilegiada">
+                    ¿Involucra una cuenta privilegiada?
+                </label>
+
+                <select id="privilegiada">
+                    <option value="0">No</option>
+                    <option value="1" selected>Sí</option>
+                </select>
+
+                <button
+                    type="submit"
+                    id="boton"
+                    disabled
+                >
+                    Analizar evento
+                </button>
+
+            </form>
+
+            <div id="error" class="error" role="alert" hidden>
+            </div>
+
         </section>
 
-        <p class="nota">
-            Las prioridades corresponden a una política académica de
-            clasificación. La decisión final requiere supervisión humana.
-        </p>
-    </main>
+        <!-- Panel de resultados. -->
 
-    <script>
-        // Se capturan las variables y se envían a FastAPI mediante JSON.
-        document.getElementById("formulario").addEventListener(
-            "submit", async function (e) {
-                e.preventDefault();
+        <section class="tarjeta" aria-live="polite">
 
-                const boton = document.getElementById("boton");
-                const resultado = document.getElementById("resultado");
-                const prioridad = document.getElementById("prioridad");
-                const mensaje = document.getElementById("mensaje");
+            <h2>2. Resultado del análisis</h2>
 
-                const evento = {
-                    Label: document.getElementById("evento").value,
-                    Criticidad_Activo: document.getElementById("criticidad").value,
-                    Exposicion_Internet: Number(
-                        document.getElementById("exposicion").value
+            <p id="resultado-inicial" class="nota">
+                Selecciona un ejemplo o introduce un
+                evento personalizado para realizar
+                una predicción.
+            </p>
+
+            <div id="resultado" hidden>
+
+                <div class="resultado-grid">
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Clasificación binaria
+                        </div>
+
+                        <div
+                            id="clasificacion"
+                            class="resultado-valor"
+                        ></div>
+
+                    </div>
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Prioridad sugerida
+                        </div>
+
+                        <div
+                            id="prioridad"
+                            class="prioridad"
+                        ></div>
+
+                    </div>
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Categoría predicha
+                        </div>
+
+                        <div
+                            id="categoria"
+                            class="resultado-valor"
+                        ></div>
+
+                    </div>
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Puntuación de la categoría
+                        </div>
+
+                        <div
+                            id="puntuacion"
+                            class="resultado-valor"
+                        ></div>
+
+                    </div>
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Probabilidad de evento malicioso
+                        </div>
+
+                        <div
+                            id="probabilidad-malicioso"
+                            class="resultado-valor"
+                        ></div>
+
+                    </div>
+
+                    <div class="resultado-item">
+
+                        <div class="indicador-titulo">
+                            Puntuación contextual
+                        </div>
+
+                        <div
+                            id="contexto"
+                            class="resultado-valor"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="referencia"
+                    class="bloque-informativo"
+                    hidden
+                ></div>
+
+                <p class="nota">
+                    Las probabilidades corresponden a las
+                    puntuaciones del modelo y no constituyen
+                    estimaciones de confianza calibradas.
+                </p>
+
+                <div
+                    id="advertencias"
+                    class="advertencia"
+                ></div>
+
+                <details open>
+
+                    <summary>
+                        Trazabilidad de la predicción
+                    </summary>
+
+                    <div class="trazabilidad">
+
+                        <p>
+                            <strong>Modelo:</strong>
+                            <span id="modelo"></span>
+                        </p>
+
+                        <p>
+                            <strong>Versión:</strong>
+                            <span id="version-modelo"></span>
+                        </p>
+
+                        <p>
+                            <strong>Latencia:</strong>
+                            <span id="latencia"></span>
+                        </p>
+
+                        <p>
+                            <strong>Identificador:</strong>
+                            <span id="id-solicitud"></span>
+                        </p>
+
+                        <p>
+                            <strong>Fecha UTC:</strong>
+                            <span id="fecha"></span>
+                        </p>
+
+                    </div>
+
+                </details>
+
+                <details>
+
+                    <summary>
+                        Consultar respuesta JSON
+                    </summary>
+
+                    <pre id="respuesta-json"></pre>
+
+                </details>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Visualización de las probabilidades. -->
+
+    <section class="tarjeta seccion-completa">
+
+        <h2>3. Distribución de probabilidades</h2>
+
+        <div id="probabilidades">
+
+            <p class="nota">
+                La distribución se mostrará después
+                de analizar un evento.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Información técnica y limitaciones. -->
+
+    <section class="tarjeta seccion-completa">
+
+        <h2>4. Información técnica del modelo</h2>
+
+        <div class="trazabilidad">
+
+            <p>
+                <strong>Algoritmo:</strong>
+                <span id="info-algoritmo">—</span>
+            </p>
+
+            <p>
+                <strong>Dataset:</strong>
+                <span id="info-dataset">—</span>
+            </p>
+
+            <p>
+                <strong>Experimento seleccionado:</strong>
+                <span id="info-experimento">—</span>
+            </p>
+
+            <p>
+                <strong>Versión registrada en MLflow:</strong>
+                <span id="info-mlflow">—</span>
+            </p>
+
+            <details>
+
+                <summary>
+                    Integridad SHA-256 del modelo
+                </summary>
+
+                <pre id="info-hash"></pre>
+
+            </details>
+
+        </div>
+
+        <h3>Limitaciones y alcance</h3>
+
+        <ul id="limitaciones" class="nota"></ul>
+
+        <div class="advertencia">
+
+            <strong>Supervisión humana obligatoria.</strong>
+
+            Este sistema es un prototipo académico de
+            apoyo a la clasificación y priorización.
+            No ejecuta acciones de bloqueo, contención
+            o respuesta automática ante incidentes.
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <p>
+        Máster en Inteligencia Artificial |
+        Gestión de Proyectos de Inteligencia Artificial |
+        Fase III
+    </p>
+
+    <a href="/docs" target="_blank" rel="noopener">
+        Swagger API
+    </a>
+
+    <a href="/redoc" target="_blank" rel="noopener">
+        Documentación técnica
+    </a>
+
+    <a href="/health" target="_blank" rel="noopener">
+        Estado de la API
+    </a>
+
+    <a href="/metrics" target="_blank" rel="noopener">
+        Métricas operativas
+    </a>
+
+</footer>
+
+<script>
+    "use strict";
+
+    // Estado de la interfaz.
+
+    let ejemplos = [];
+    let informacionModelo = null;
+
+    const elemento = id =>
+        document.getElementById(id);
+
+    function mostrarTexto(id, valor) {
+        elemento(id).textContent = valor;
+    }
+
+    function porcentaje(valor) {
+
+        if (
+            typeof valor !== "number" ||
+            !Number.isFinite(valor)
+        ) {
+            return "No disponible";
+        }
+
+        return (valor * 100).toFixed(2) + "%";
+    }
+
+    function mostrarError(mensaje) {
+
+        mostrarTexto("error", mensaje);
+
+        elemento("error").hidden = false;
+    }
+
+    function limpiarError() {
+
+        elemento("error").hidden = true;
+
+        mostrarTexto("error", "");
+    }
+
+    async function consultarAPI(ruta, opciones = {}) {
+
+        const respuesta = await fetch(ruta, opciones);
+
+        let datos;
+
+        try {
+
+            datos = await respuesta.json();
+
+        } catch {
+
+            throw new Error(
+                "La API devolvió una respuesta inválida."
+            );
+        }
+
+        if (!respuesta.ok) {
+
+            const detalle =
+                typeof datos.detail === "string"
+                    ? datos.detail
+                    : JSON.stringify(datos.detail || datos);
+
+            throw new Error(
+                "HTTP " + respuesta.status + ": " + detalle
+            );
+        }
+
+        return datos;
+    }
+
+    // Carga de información técnica y ejemplos.
+
+    async function inicializar() {
+
+        try {
+
+            const [estado, info, respuestaEjemplos] =
+                await Promise.all([
+                    consultarAPI("/ready"),
+                    consultarAPI("/model-info"),
+                    consultarAPI("/examples")
+                ]);
+
+            informacionModelo = info;
+
+            ejemplos = respuestaEjemplos.ejemplos;
+
+            if (
+                !estado.modelo_cargado ||
+                !estado.integridad_verificada
+            ) {
+
+                throw new Error(
+                    "El modelo no está disponible."
+                );
+            }
+
+            mostrarTexto(
+                "estado-api",
+                "● Modelo disponible e integridad verificada"
+            );
+
+            elemento("estado-api").style.color = "#75d8bd";
+
+            mostrarTexto(
+                "version-api",
+                "API v" + info.version_api + " | Fase III"
+            );
+
+            // Las métricas se recuperan directamente
+            // del artefacto de evaluación experimental.
+
+            mostrarTexto(
+                "kpi-binario",
+                porcentaje(
+                    info.metricas?.metricas_binarias?.F1
+                )
+            );
+
+            mostrarTexto(
+                "kpi-multiclase",
+                porcentaje(
+                    info.metricas?.metricas_convencionales?.F1_macro
+                )
+            );
+
+            mostrarTexto(
+                "kpi-patrones",
+                porcentaje(
+                    info.metricas?.metricas_por_patron?.F1_macro
+                )
+            );
+
+            mostrarTexto(
+                "kpi-variables",
+                info.numero_variables
+            );
+
+            mostrarTexto(
+                "numero-variables",
+                info.numero_variables
+            );
+
+            mostrarTexto(
+                "lista-variables",
+                info.variables_entrada.join("\n")
+            );
+
+            mostrarTexto(
+                "info-algoritmo",
+                info.algoritmo
+            );
+
+            mostrarTexto(
+                "info-dataset",
+                info.dataset
+            );
+
+            mostrarTexto(
+                "info-experimento",
+                info.experimento
+            );
+
+            mostrarTexto(
+                "info-mlflow",
+                info.version_mlflow
+            );
+
+            mostrarTexto(
+                "info-hash",
+                info.sha256
+            );
+
+            const lista = elemento("limitaciones");
+
+            lista.replaceChildren();
+
+            for (const limitacion of info.limitaciones) {
+
+                const item = document.createElement("li");
+
+                item.textContent = limitacion;
+
+                lista.appendChild(item);
+            }
+
+            const selector = elemento("evento");
+
+            selector.replaceChildren();
+
+            ejemplos.forEach((ejemplo, indice) => {
+
+                const opcion =
+                    document.createElement("option");
+
+                opcion.value = String(indice);
+
+                opcion.textContent =
+                    "Ejemplo " + (indice + 1) +
+                    " — " + ejemplo.categoria_real;
+
+                selector.appendChild(opcion);
+            });
+
+            elemento("boton").disabled = false;
+
+        } catch (error) {
+
+            mostrarTexto(
+                "estado-api",
+                "● Servicio no disponible"
+            );
+
+            elemento("estado-api").style.color = "#ffb4b4";
+
+            mostrarError(
+                "No se pudo inicializar la aplicación: " +
+                error.message
+            );
+        }
+    }
+
+    // Selección de la fuente de entrada.
+
+    elemento("fuente").addEventListener(
+        "change",
+        function () {
+
+            const personalizado =
+                this.value === "personalizado";
+
+            elemento("panel-ejemplo").hidden =
+                personalizado;
+
+            elemento("panel-json").hidden =
+                !personalizado;
+        }
+    );
+
+    elemento("cargar-plantilla").addEventListener(
+        "click",
+        function () {
+
+            limpiarError();
+
+            const ejemplo =
+                ejemplos[Number(elemento("evento").value)];
+
+            if (!ejemplo) {
+
+                mostrarError(
+                    "No existe un ejemplo disponible."
+                );
+
+                return;
+            }
+
+            elemento("trafico-json").value =
+                JSON.stringify(
+                    ejemplo.entrada_propuesta.trafico,
+                    null,
+                    2
+                );
+        }
+    );
+
+    // Validación complementaria en el navegador.
+
+    function validarTrafico(trafico) {
+
+        if (
+            !trafico ||
+            typeof trafico !== "object" ||
+            Array.isArray(trafico)
+        ) {
+
+            throw new Error(
+                "El tráfico debe ser un objeto JSON."
+            );
+        }
+
+        const esperadas =
+            informacionModelo.variables_entrada;
+
+        const recibidas = Object.keys(trafico);
+
+        const faltantes = esperadas.filter(
+            variable =>
+                !Object.hasOwn(trafico, variable)
+        );
+
+        const adicionales = recibidas.filter(
+            variable => !esperadas.includes(variable)
+        );
+
+        if (faltantes.length || adicionales.length) {
+
+            throw new Error(
+                "Variables faltantes: " +
+                (faltantes.join(", ") || "ninguna") +
+                ". Variables adicionales: " +
+                (adicionales.join(", ") || "ninguna")
+            );
+        }
+
+        for (const variable of esperadas) {
+
+            if (
+                typeof trafico[variable] !== "number" ||
+                !Number.isFinite(trafico[variable])
+            ) {
+
+                throw new Error(
+                    "Valor numérico inválido: " + variable
+                );
+            }
+        }
+    }
+
+    // Gráfica de probabilidades sin librerías externas.
+
+    function mostrarProbabilidades(distribucion) {
+
+        const contenedor = elemento("probabilidades");
+
+        contenedor.replaceChildren();
+
+        const ordenadas = Object.entries(distribucion)
+            .sort((a, b) => b[1] - a[1]);
+
+        for (const [categoria, valor] of ordenadas) {
+
+            const fila = document.createElement("div");
+
+            fila.className = "fila-probabilidad";
+
+            const etiqueta = document.createElement("div");
+
+            etiqueta.className = "etiqueta-probabilidad";
+
+            const nombre = document.createElement("span");
+
+            nombre.textContent = categoria;
+
+            const numero = document.createElement("strong");
+
+            numero.textContent = porcentaje(valor);
+
+            etiqueta.append(nombre, numero);
+
+            const fondo = document.createElement("div");
+
+            fondo.className = "barra-fondo";
+
+            const barra = document.createElement("div");
+
+            barra.className = "barra";
+
+            barra.style.width =
+                Math.max(0, Math.min(100, valor * 100)) + "%";
+
+            if (categoria === "Benign") {
+
+                barra.style.background = "#16804a";
+            }
+
+            fondo.appendChild(barra);
+
+            fila.append(etiqueta, fondo);
+
+            contenedor.appendChild(fila);
+        }
+    }
+
+    // Presentación de la respuesta real de FastAPI.
+
+    function mostrarResultado(datos, categoriaReal) {
+
+        mostrarTexto(
+            "clasificacion",
+            datos.clasificacion_binaria
+        );
+
+        elemento("clasificacion").className =
+            "resultado-valor " +
+            datos.clasificacion_binaria;
+
+        mostrarTexto(
+            "prioridad",
+            datos.prioridad_sugerida
+        );
+
+        elemento("prioridad").className =
+            "prioridad " + datos.prioridad_sugerida;
+
+        mostrarTexto(
+            "categoria",
+            datos.categoria_predicha
+        );
+
+        mostrarTexto(
+            "puntuacion",
+            porcentaje(datos.puntuacion_modelo)
+        );
+
+        mostrarTexto(
+            "probabilidad-malicioso",
+            porcentaje(datos.probabilidad_malicioso)
+        );
+
+        mostrarTexto(
+            "contexto",
+            datos.puntuacion_contextual + " / 4"
+        );
+
+        mostrarTexto("modelo", datos.modelo);
+
+        mostrarTexto(
+            "version-modelo",
+            datos.version_modelo
+        );
+
+        mostrarTexto(
+            "latencia",
+            datos.latencia_inferencia_ms + " ms"
+        );
+
+        mostrarTexto(
+            "id-solicitud",
+            datos.id_solicitud
+        );
+
+        mostrarTexto("fecha", datos.fecha_utc);
+
+        mostrarTexto(
+            "respuesta-json",
+            JSON.stringify(datos, null, 2)
+        );
+
+        const advertencias = elemento("advertencias");
+
+        advertencias.replaceChildren();
+
+        for (const aviso of datos.advertencias || []) {
+
+            const parrafo = document.createElement("p");
+
+            parrafo.textContent = aviso;
+
+            advertencias.appendChild(parrafo);
+        }
+
+        if (categoriaReal !== null) {
+
+            const coincide =
+                categoriaReal === datos.categoria_predicha;
+
+            mostrarTexto(
+                "referencia",
+                "Categoría real del ejemplo: " +
+                categoriaReal +
+                ". Coincidencia multiclase: " +
+                (coincide ? "Sí" : "No") +
+                "."
+            );
+
+            elemento("referencia").hidden = false;
+
+        } else {
+
+            elemento("referencia").hidden = true;
+        }
+
+        mostrarProbabilidades(
+            datos.probabilidades_por_categoria
+        );
+
+        elemento("resultado-inicial").hidden = true;
+
+        elemento("resultado").hidden = false;
+    }
+
+    // Envío del evento al modelo predictivo.
+
+    elemento("formulario").addEventListener(
+        "submit",
+        async function (evento) {
+
+            evento.preventDefault();
+
+            limpiarError();
+
+            const boton = elemento("boton");
+
+            boton.disabled = true;
+
+            boton.textContent = "Analizando evento...";
+
+            elemento("resultado").hidden = true;
+
+            elemento("resultado-inicial").hidden = false;
+
+            mostrarTexto(
+                "resultado-inicial",
+                "Procesando la solicitud..."
+            );
+
+            mostrarTexto(
+                "probabilidades",
+                "Procesando la distribución..."
+            );
+
+            try {
+
+                let trafico;
+
+                let categoriaReal = null;
+
+                if (
+                    elemento("fuente").value === "ejemplo"
+                ) {
+
+                    const ejemplo =
+                        ejemplos[
+                            Number(elemento("evento").value)
+                        ];
+
+                    if (!ejemplo) {
+
+                        throw new Error(
+                            "Selecciona un ejemplo válido."
+                        );
+                    }
+
+                    trafico =
+                        ejemplo.entrada_propuesta.trafico;
+
+                    categoriaReal =
+                        ejemplo.categoria_real;
+
+                } else {
+
+                    trafico = JSON.parse(
+                        elemento("trafico-json").value
+                    );
+                }
+
+                validarTrafico(trafico);
+
+                // La etiqueta real nunca se envía a FastAPI.
+
+                const solicitud = {
+                    trafico: trafico,
+
+                    criticidad_activo: Number(
+                        elemento("criticidad").value
                     ),
-                    Cuenta_Privilegiada: Number(
-                        document.getElementById("privilegiada").value
+
+                    exposicion_internet: Number(
+                        elemento("exposicion").value
+                    ),
+
+                    cuenta_privilegiada: Number(
+                        elemento("privilegiada").value
                     )
                 };
 
-                boton.disabled = true;
-                resultado.style.display = "none";
-
-                try {
-                    // Se consulta el modelo mediante el endpoint de predicción.
-                    const respuesta = await fetch("/predict", {
+                const datos = await consultarAPI(
+                    "/predict",
+                    {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(evento)
-                    });
 
-                    if (!respuesta.ok) {
-                        throw new Error("Error HTTP " + respuesta.status);
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(solicitud)
                     }
+                );
 
-                    const datos = await respuesta.json();
+                mostrarResultado(datos, categoriaReal);
 
-                    prioridad.textContent = datos.prioridad_sugerida;
-                    prioridad.className =
-                        "prioridad " + datos.prioridad_sugerida;
-                    mensaje.textContent =
-                        "Resultado generado por el modelo. " +
-                        "Requiere revisión del analista.";
+            } catch (error) {
 
-                    resultado.style.display = "block";
+                mostrarError(
+                    "No se pudo completar la predicción: " +
+                    error.message
+                );
 
-                } catch (error) {
-                    prioridad.textContent = "No disponible";
-                    prioridad.className = "prioridad";
-                    mensaje.textContent =
-                        "No se pudo completar la predicción: " + error.message;
-                    resultado.style.display = "block";
-                } finally {
-                    boton.disabled = false;
-                }
+                mostrarTexto(
+                    "resultado-inicial",
+                    "Predicción no disponible."
+                );
+
+                mostrarTexto(
+                    "probabilidades",
+                    "No hay resultados disponibles."
+                );
+
+            } finally {
+
+                boton.disabled = false;
+
+                boton.textContent = "Analizar evento";
             }
-        );
-    </script>
+        }
+    );
+
+    inicializar();
+
+</script>
+
 </body>
 </html>

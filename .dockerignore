@@ -1,8 +1,67 @@
+# Entornos virtuales
 .venv/
-__pycache__/
-*.pyc
-.git/
+.venv_mlflow/
+venv/
+mlflow_abg/
+
+# Archivos temporales de Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
 .ipynb_checkpoints/
+
+# Pruebas y cobertura
+tests/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+resultado_pruebas.xml
+requirements-dev.txt
+
+# Control de versiones
+.git/
+.github/
+.gitignore
+
+# Documentación y experimentación
 documentación/
+notebooks/
+monitoring/
+mlops/
+scripts/
+
+# Archivos operativos
+mlruns/
+mlartifacts/
+Restauracion_MLflow/
+data/
+logs/
+
+# Modelo heredado de FASE II
+modelo/modelo_priorizacion.joblib
+
+# Respaldos y archivos temporales
 *.zip
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.parquet
+
+# Credenciales y configuraciones sensibles
 .env
+.env.*
+*.pem
+*.key
+
+# Configuraciones de editores
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
