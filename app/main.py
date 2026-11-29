@@ -1,4 +1,3 @@
-
 # FASE III - Sistema inteligente de clasificación y priorización
 # Gestión de Proyectos de Inteligencia Artificial
 
@@ -29,6 +28,7 @@ from prometheus_client import (
 )
 
 from modelo.politica_priorizacion import prioridad_fase3
+from app.gobernanza import persistir, instalar_endpoints
 
 
 # ==========================================================
@@ -86,6 +86,8 @@ def registrar_auditoria(accion, **detalles):
         "accion": accion,
         **detalles
     }
+
+    persistir(registro)
 
     auditoria.info(
         json.dumps(
@@ -600,3 +602,6 @@ def mostrar_interfaz():
         RUTA_HTML,
         media_type="text/html"
     )
+
+
+instalar_endpoints(app)

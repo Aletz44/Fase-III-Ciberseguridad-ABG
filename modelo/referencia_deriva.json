@@ -1,0 +1,27 @@
+{
+    "origen": "Conjunto experimental de prueba",
+    "version_modelo": "2.0.0",
+    "registros": 17389,
+    "conteos": {
+        "Benign": 6271,
+        "DoS attacks-Slowloris": 2009,
+        "FTP-BruteForce": 1,
+        "DoS attacks-GoldenEye": 2123,
+        "DoS attacks-SlowHTTPTest": 3603,
+        "DoS attacks-Hulk": 2141,
+        "SSH-Bruteforce": 1241
+    },
+    "distribucion": {
+        "Benign": 0.36063028351256543,
+        "DoS attacks-Slowloris": 0.11553280809707286,
+        "FTP-BruteForce": 5.750761975961815e-05,
+        "DoS attacks-GoldenEye": 0.12208867674966933,
+        "DoS attacks-SlowHTTPTest": 0.2071999539939042,
+        "DoS attacks-Hulk": 0.12312381390534245,
+        "SSH-Bruteforce": 0.07136695612168613
+    },
+    "minimo_observaciones": 100,
+    "ventana_observaciones": 1000,
+    "umbral_advertencia": 0.1,
+    "umbral_alerta": 0.25
+}

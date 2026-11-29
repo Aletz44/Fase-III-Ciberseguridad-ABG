@@ -43,6 +43,12 @@ COPY modelo/requirements_modelo.txt ./modelo/
 COPY ejemplos/ ./ejemplos/
 
 # Ejecución con un usuario sin privilegios.
+COPY modelo/referencia_deriva.json ./modelo/
+
+RUN mkdir -p /app/data && chown 10001:10001 /app/data
+
+ENV ABG_DB_PATH=/app/data/auditoria.db
+
 USER 10001:10001
 
 # Puerto interno de FastAPI.
